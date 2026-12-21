@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: redliner-mp
+    runtime: node
+    plan: free
+    buildCommand: "echo no build step"
+    startCommand: node server.js
+    healthCheckPath: /
+    autoDeploy: true
+    # Keep ranks, Contract Value and clans across restarts (needs a paid instance):
+    # envVars:
+    #   - key: DATA_DIR
+    #     value: /var/data
+    # disk:
+    #   name: redliner-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
