@@ -1,9 +1,0 @@
-services:
-  - type: web
-    name: redliner-mp
-    runtime: node
-    plan: free
-    buildCommand: "echo no build step"
-    startCommand: node server.js
-    healthCheckPath: /
-    autoDeploy: true
