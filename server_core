@@ -1,0 +1,56 @@
+// REDLINER server v2.4: online needs the latest game version.
+//
+// This file is named "server_core" with NO extension, on purpose. server.js asks for
+// './server_core', and Node picks this file ahead of server_core.js. It adds the version check
+// and hands everything else to server_core.js, which must stay where it is.
+//
+// approved_builds.json decides what "latest" means: upload the new one with every game release.
+//   REDLINER_ANY_BUILD=1   (Render environment variable) turns both checks off, for testing.
+'use strict';
+const fs = require('fs'), path = require('path');
+const core = require('./server_core.js');
+
+let latest = '', builds = [];
+try {
+  const list = JSON.parse(fs.readFileSync(path.join(__dirname, 'approved_builds.json'), 'utf8'));
+  if (/^\d+\.\d+\.\d+$/.test(list.latest)) latest = list.latest;
+  if (Array.isArray(list.builds)) builds = list.builds;
+} catch (e) { console.warn('version gate: approved_builds.json is missing or unreadable, so any game version can play online'); }
+const OPEN = process.env.REDLINER_ANY_BUILD === '1';
+const NEED_VERSION = !OPEN && !!latest;
+const NEED_BUILD = !OPEN && (builds.length > 0 || !!String(process.env.REDLINER_BUILDS || '').trim());
+if (NEED_VERSION) console.log(`version gate: online needs REDLINER ${latest}${NEED_BUILD ? ', official file' : ''}`);
+
+function older(have, need) {
+  const a = String(have).split('.').map(Number), b = need.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) < (b[i] || 0);
+  return false;
+}
+function refuse(conn, msg) {
+  try { conn.send({ t: 'error', code: 'outdated', latest, msg }); } catch (e) { /* already gone */ }
+  setTimeout(() => { try { conn.kill(4003); } catch (e) { /* already gone */ } }, 200);
+}
+const PLAY = new Set(['quick', 'create', 'join', 'ranked']);   // everything that leads to a match
+
+function handle(conn, state, m) {
+  if (conn.versionRefused) return undefined;
+  if (m && typeof m === 'object') {
+    if (NEED_VERSION && m.t === 'hello' && (!/^\d+\.\d+\.\d+$/.test(m.game) || older(m.game, latest))) {
+      conn.versionRefused = true;
+      return refuse(conn, `Online needs the latest REDLINER, version ${latest}. ${/^\d+\.\d+\.\d+$/.test(m.game) ? `You have ${m.game}.` : 'Your copy is older.'} Download the new file to play online.`);
+    }
+    const p = state && state.player;
+    if (NEED_BUILD && p && p.nonce && !p.verified && PLAY.has(m.t)) {
+      conn.versionRefused = true;
+      return refuse(conn, `Online needs the official REDLINER ${latest || 'release'} file. This copy is a source, modified or older build.`);
+    }
+  }
+  return core.handle.apply(core, arguments);
+}
+
+module.exports = Object.assign({}, core, {
+  handle,
+  status() {
+    return Object.assign({}, core.status.apply(core, arguments), { gate: '2.4.0', latestGame: latest || null, requiresLatest: NEED_VERSION, officialBuildOnly: NEED_BUILD });
+  }
+});
