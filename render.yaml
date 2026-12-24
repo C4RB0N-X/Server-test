@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: redliner-mp
+    runtime: node
+    plan: free
+    buildCommand: "echo no build step"
+    startCommand: node server.js
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      # Signs players' profile backups so ranks and clans survive free-plan restarts.
+      - key: REDLINER_SECRET
+        generateValue: true
+      # Saves synced between trusted devices live in a free Upstash Redis database (upstash.com), because the free plan wipes the disk.
+      # Copy both values from the database's REST API section. Leave them out and device sync stays switched off.
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+    # Optional, paid instances only: a disk so nothing is wiped in the first place.
+    # disk:
+    #   name: redliner-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # (and add an env var DATA_DIR=/var/data)
