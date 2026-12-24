@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: redliner-mp
+    runtime: node
+    plan: free
+    buildCommand: "echo no build step"
+    startCommand: node server.js
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      # Signs players' profile backups so ranks and clans survive free-plan restarts.
+      - key: REDLINER_SECRET
+        generateValue: true
+    # Optional, paid instances only: a disk so nothing is wiped in the first place.
+    # disk:
+    #   name: redliner-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # (and add an env var DATA_DIR=/var/data)
