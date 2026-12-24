@@ -75,7 +75,7 @@ function code(len, taken) {
 const TIERS = [['BRONZE', 0], ['SILVER', 900], ['GOLD', 1100], ['PLATINUM', 1300], ['DIAMOND', 1500], ['REDLINE', 1700]];
 const PLACEMENT_GAMES = 3;
 // Developer pilot IDs: infinite MMR (Redline), every title. Set REDLINER_ADMINS="ID1,ID2" to change the list.
-const ADMIN_TAGS = new Set(String(process.env.REDLINER_ADMINS || 'T2XS5TRH,BGTF4FWD,H3GK539J,TMPZCK9S').split(',').map(x => x.trim().toUpperCase()).filter(Boolean));
+const ADMIN_TAGS = new Set(String(process.env.REDLINER_ADMINS || '48XFM43B,FBQ8ZTTS,H3GK539J,TMPZCK9S').split(',').map(x => x.trim().toUpperCase()).filter(Boolean));
 const ADMIN_MMR = 1000000;        // shown as ∞
 const ADMIN_EFFECTIVE_MMR = 1200; // what opponents' Elo maths uses for a developer
 const isAdmin = prof => !!(prof && ADMIN_TAGS.has(prof.tag));
